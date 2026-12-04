@@ -1,0 +1,49 @@
+<form
+  appFormShellSingle
+  title="Purchase Simple Form"
+  [formGroup]="form"
+  [submitting]="submitting()"
+  (ngSubmit)="submit()"
+  (cancelled)="form.reset()"
+>
+  <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+    <app-form-field
+      [control]="form.controls.purchaseDate"
+      type="date"
+      label="Tanggal Pembelian"
+      [isRequired]="true"
+      placeholder="Pilih tanggal"
+      [errorMessages]="{ required: 'Tanggal pembelian wajib' }"
+      [withInformation]="true"
+      informationContent="Tanggal pembelian adalah tanggal saat pembelian dilakukan"
+    />
+    <app-form-field
+      [control]="form.controls.purchaseType"
+      type="select"
+      label="Jenis Pembelian"
+      [isRequired]="true"
+      placeholder="Pilih jenis"
+      [options]="purchaseType"
+      [errorMessages]="{ required: 'Jenis pembelian wajib' }"
+    />
+    <app-form-field
+      [control]="form.controls.operationalUnit"
+      type="select"
+      label="Unit Operasional"
+      [isRequired]="true"
+      placeholder="Pilih unit"
+      [options]="operationalUnit"
+      [errorMessages]="{ required: 'Unit operasional wajib' }"
+    />
+    <app-form-field
+      class="sm:col-span-2 md:col-span-3"
+      type="numberInput"
+      label="Grand total"
+      placeholder="Masukkan nominal"
+      [control]="form.controls.grandTotal"
+      [isRequired]="true"
+      [fieldProps]="{ decimal: 0, allowNegative: false, min: 0 }"
+      [errorMessages]="{ required: 'Grand total wajib', min: 'Minimal 0' }"
+    />
+  </div>
+</form>

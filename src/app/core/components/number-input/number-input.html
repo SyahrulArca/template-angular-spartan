@@ -1,0 +1,50 @@
+@if (prefix() || suffix()) {
+  <div hlmInputGroup class="w-full">
+    @if (prefix()) {
+      <div hlmInputGroupAddon align="inline-start" class="text-muted-foreground text-xs">
+        {{ prefix() }}
+      </div>
+    }
+    <input
+      #inputEl
+      hlmInputGroupInput
+      type="text"
+      inputmode="decimal"
+      class="tabular-nums"
+      data-slot="input-group-control"
+      [id]="resolvedInputId()"
+      [disabled]="isDisabled()"
+      [placeholder]="placeholder()"
+      [value]="displayText()"
+      [attr.aria-invalid]="ariaInvalid() ? 'true' : null"
+      [attr.aria-describedby]="ariaDescribedby()"
+      (input)="onInput($event)"
+      (keydown)="onKeydown($event)"
+      (paste)="onPaste($event)"
+      (blur)="onBlur()"
+    />
+    @if (suffix()) {
+      <div hlmInputGroupAddon align="inline-end" class="text-muted-foreground text-xs">
+        {{ suffix() }}
+      </div>
+    }
+  </div>
+} @else {
+  <input
+    #inputEl
+    hlmInput
+    type="text"
+    inputmode="decimal"
+    class="w-full tabular-nums"
+    [id]="resolvedInputId()"
+    [disabled]="isDisabled()"
+    [placeholder]="placeholder()"
+    [value]="displayText()"
+    [attr.aria-invalid]="ariaInvalid() ? 'true' : null"
+    [attr.aria-describedby]="ariaDescribedby()"
+    (input)="onInput($event)"
+    (keydown)="onKeydown($event)"
+    (paste)="onPaste($event)"
+    (blur)="onBlur()"
+  />
+}

@@ -1,0 +1,124 @@
+<div
+  class="flex min-w-0"
+  [class.flex-col]="orientation() === 'vertical'"
+  [class.gap-1]="orientation() === 'vertical'"
+  [class.flex-row]="orientation() === 'horizontal'"
+  [class.items-baseline]="orientation() === 'horizontal'"
+  [class.gap-3]="orientation() === 'horizontal'"
+  [attr.role]="showLabel() ? 'group' : null"
+  [attr.aria-labelledby]="showLabel() ? labelId : null"
+>
+  @if (showLabel()) {
+    <div
+      data-slot="label"
+      class="text-xs text-muted-foreground"
+      [class.w-36]="orientation() === 'horizontal'"
+      [class.shrink-0]="orientation() === 'horizontal'"
+      [id]="labelId"
+    >
+      {{ label() }}
+    </div>
+  }
+
+  <div class="flex min-w-0 flex-1 items-center gap-1.5">
+    <div
+      data-slot="value"
+      class="relative min-w-0"
+      [class.flex-1]="type() === 'custom' && !copyable()"
+      [attr.title]="tooltip()"
+    >
+      @if (isEmpty()) {
+        <span data-slot="empty" class="text-base text-muted-foreground">{{ emptyText() }}</span>
+      }
+
+      <!--
+        Konten slot selalu ada di DOM (sumber teks untuk fallback, salin, dan potong).
+        Saat terpotong ia hanya disembunyikan secara visual, tetap terbaca screen reader.
+      -->
+      <div
+        #content
+        data-slot="content"
+        [class]="contentClass()"
+      >
+        @switch (type()) {
+          @case ('number') {
+            @if (!isEmpty()) {
+              <app-number-format
+                [value]="value()!"
+                [withDecimal]="withDecimal()"
+                [isFontMono]="false"
+                class="text-base"
+              />
+            }
+          }
+          @case ('currency') {
+            @if (!isEmpty()) {
+              <app-number-format
+                [value]="value()!"
+                [withDecimal]="withDecimal()"
+                prefix="Rp "
+                [isFontMono]="false"
+                class="text-base"
+              />
+            }
+          }
+          @case ('badge') {
+            <span hlmBadge data-badge variant="secondary" class="h-auto max-w-full shrink text-base">
+              <span class="min-w-0" [class.truncate]="maxLength()">
+                <ng-container *ngTemplateOutlet="projected" />
+              </span>
+            </span>
+          }
+          @default {
+            <ng-container *ngTemplateOutlet="projected" />
+          }
+        }
+      </div>
+
+      @if (truncatedText(); as short) {
+        <div data-slot="truncated" aria-hidden="true" [class]="valueClass()">
+          @if (type() === 'badge') {
+            <span hlmBadge variant="secondary" class="h-auto max-w-full shrink text-base">
+              <span class="min-w-0 truncate">{{ short }}</span>
+            </span>
+          } @else {
+            <span class="block truncate">{{ short }}</span>
+          }
+        </div>
+      }
+    </div>
+
+    @if (copyable() && text()) {
+      <button
+        hlmBtn
+        data-copy
+        type="button"
+        variant="ghost"
+        size="icon-xs"
+        class="shrink-0 text-muted-foreground"
+        [attr.aria-label]="showLabel() ? 'Salin ' + label() : 'Salin'"
+        title="Salin"
+        (click)="copy()"
+      >
+        <ng-icon
+          aria-hidden="true"
+          [name]="copyStatus() === 'copied' ? 'lucideCheck' : 'lucideCopy'"
+        />
+      </button>
+
+      <span data-slot="copy-status" role="status" class="shrink-0 text-xs text-muted-foreground">
+        @switch (copyStatus()) {
+          @case ('copied') {
+            Tersalin
+          }
+          @case ('failed') {
+            Gagal menyalin
+          }
+        }
+      </span>
+    }
+  </div>
+</div>
+
+<!-- Satu-satunya <ng-content>: jangan diduplikasi per cabang @switch. -->
+<ng-template #projected><ng-content /></ng-template>

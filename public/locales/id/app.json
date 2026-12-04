@@ -1,0 +1,89 @@
+{
+  "menu": {
+    "group": {
+      "analytics": "Analitik",
+      "transaction": "Transaksi"
+    },
+    "item": {
+      "dashboard": "Dasbor",
+      "tasks": "Tugas (CRUD)",
+      "settings": "Pengaturan"
+    }
+  },
+  "page": {
+    "dashboard": "Dasbor",
+    "tasks": "Tugas",
+    "settings": "Pengaturan",
+    "login": "Masuk"
+  },
+  "wms": {
+    "stockCategory": {
+      "AVAILABLE": {
+        "label": "Stok tersedia / baik",
+        "description": "Stok barang kondisi bagus, lolos QC, dan siap digunakan untuk pemrosesan internal atau dijual langsung ke customer"
+      },
+      "HOLD": {
+        "label": "Tahan / karantina",
+        "description": "Stok barang yang sedang ditahan sementara untuk pemeriksaan kualitas oleh tim QC atau karantina sistem"
+      },
+      "DAMAGED": {
+        "label": "Rusak / cacat",
+        "description": "Stok barang yang mengalami kerusakan fisik atau cacat dan sedang menunggu tindak lanjut (disposal atau retur)"
+      },
+      "EXPIRED": {
+        "label": "Stok kedaluwarsa",
+        "description": "Stok barang yang telah melewati batas tanggal kedaluwarsa, otomatis dikunci oleh sistem agar tidak bisa ter-picking"
+      },
+      "COMPONENT": {
+        "label": "Bahan baku / komponen",
+        "description": "Stok bahan baku atau material pendukung harian yang khusus dialokasikan di area perakitan/bundling"
+      }
+    },
+    "transactionType": {
+      "INBOUND": {
+        "label": "Inbound putaway",
+        "description": "Penerimaan barang masuk dari supplier (PO) atau kiriman produksi ke dalam lokasi rak fisik gudang"
+      },
+      "OUTBOUND": {
+        "label": "Outbound pengiriman",
+        "description": "Pengeluaran persediaan dari gudang untuk pengiriman pesanan penjualan (sales order / delivery order)"
+      },
+      "OPNAME_ADJ_IN": {
+        "label": "Penyesuaian opname (tambah)",
+        "description": "Penyesuaian tambah stok akibat hasil pemeriksaan fisik di lapangan ternyata lebih besar dari data sistem"
+      },
+      "OPNAME_ADJ_OUT": {
+        "label": "Penyesuaian opname (kurang)",
+        "description": "Penyesuaian potong stok akibat hasil pemeriksaan fisik di lapangan ternyata lebih kecil dari data sistem"
+      },
+      "DISPOSAL_OUT": {
+        "label": "Disposal keluar",
+        "description": "Pengurangan stok secara permanen dari gudang akibat pemusnahan barang rusak, cacat, atau expired"
+      },
+      "REPACK_OUT": {
+        "label": "Repack — konsumsi sumber",
+        "description": "Pengurangan kuantitas pada single parent lot asal yang dibongkar/di-split dalam proses repack"
+      },
+      "REPACK_IN": {
+        "label": "Repack — hasil produksi",
+        "description": "Penambahan kuantitas atau pembuatan lot baru untuk produk eceran hasil pecahan proses repack"
+      },
+      "BUNDLE_OUT": {
+        "label": "Bundling — konsumsi komponen",
+        "description": "Pengurangan kuantitas pada N lot komponen material yang dikuras untuk merakit paket bundling"
+      },
+      "BUNDLE_IN": {
+        "label": "Bundling — paket jadi",
+        "description": "Penambahan kuantitas lot baru untuk produk paket jadi (mis. parsel) hasil eksekusi bundling"
+      },
+      "TRANSFER_OUT": {
+        "label": "Transfer internal — keluar",
+        "description": "Pengurangan stok dari rak atau gudang asal untuk kebutuhan mutasi internal antar lokasi cabang"
+      },
+      "TRANSFER_IN": {
+        "label": "Transfer internal — terima",
+        "description": "Penambahan stok di rak atau gudang tujuan setelah barang mutasi internal berhasil diterima fisik"
+      }
+    }
+  }
+}

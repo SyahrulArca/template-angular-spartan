@@ -1,8 +1,16 @@
-import { lucideLayoutDashboard, lucideListTodo, lucideSettings } from '@ng-icons/lucide';
+import {
+  lucideFlaskConical,
+  lucideGraduationCap,
+  lucideLayoutDashboard,
+  lucideListTodo,
+  lucideSettings,
+} from '@ng-icons/lucide';
 
 export const appMenuIcons = {
   lucideLayoutDashboard,
   lucideListTodo,
+  lucideFlaskConical,
+  lucideGraduationCap,
   lucideSettings,
 } as const;
 
@@ -26,6 +34,14 @@ export const appMenuSidebar: AppMenuSidebarGroup[] = [
     group: 'analytics',
     label: 'Analytics',
     items: [{ title: 'Dashboard', path: '/dashboard', icon: 'lucideLayoutDashboard' }],
+  },
+  {
+    group: 'learn',
+    label: 'Learn',
+    items: [
+      { title: 'Component examples', path: '/example', icon: 'lucideFlaskConical' },
+      { title: 'Belajar form', path: '/belajar/form', icon: 'lucideGraduationCap' },
+    ],
   },
   {
     group: 'transaction',

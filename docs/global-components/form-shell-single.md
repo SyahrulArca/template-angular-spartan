@@ -39,17 +39,24 @@ Kerangka form satu level: header (judul + deskripsi), body field, dan footer Bat
   (ngSubmit)="submit()"
   (cancelled)="form.reset()"
 >
-  <div hlmField>
-    <label hlmFieldLabel required for="email">Email</label>
-    <input hlmInput id="email" formControlName="email" />
-  </div>
+  <app-form-field
+    [control]="form.controls.email"
+    type="email"
+    label="Email"
+    [isRequired]="true"
+    [errorMessages]="{ required: 'Email wajib', email: 'Format tidak valid' }"
+  />
 </form>
 ```
 
-Component pemakai wajib meng-import `ReactiveFormsModule` dan `FormShellSingle`. Tipe nilai form tetap di `models/` feature (contoh: `InvoiceFormValue`).
+Component pemakai wajib meng-import `ReactiveFormsModule`, `FormShellSingle`, dan `FormField`. Tipe nilai form tetap di `models/` feature (contoh: `InvoiceFormValue`).
+
+## Menggabungkan dengan upload
+
+Field bisa memakai `app-form-field` untuk teks, [`type="file"`](./file-uploader.md), atau [`type="image"` / `type="avatar"`](./single-image.md) di slot default shell. Lihat [form-upload-guide.md](./form-upload-guide.md).
 
 ## Catatan
 
-- Contoh hidup: `features/dashboard/ui/invoice-quick-form/`.
+- Contoh hidup: `features/dashboard/ui/invoice-quick-form/` (email + subject via `app-form-field`).
 - Validasi dan `markAllAsTouched()` tetap di `submit()` feature; shell tidak memblokir submit saat form invalid.
 - Test: `form-shell.spec.ts`.

@@ -1,0 +1,85 @@
+<dialog
+  #dialog
+  class="bg-background text-foreground m-auto max-h-[92vh] w-[min(94vw,60rem)] overflow-hidden rounded-xl border p-0 shadow-lg backdrop:bg-black/70"
+  aria-label="Pratinjau gambar"
+  (close)="closed.emit()"
+  (click)="onDialogClick($event)"
+  (keydown.arrowLeft)="step(-1)"
+  (keydown.arrowRight)="step(1)"
+>
+  @if (current(); as image) {
+    <div class="flex max-h-[92vh] flex-col">
+      <header class="flex items-center justify-between gap-3 border-b px-4 py-3">
+        <div class="min-w-0">
+          <p class="truncate text-sm font-medium">{{ image.name }}</p>
+          <p class="text-muted-foreground text-xs" aria-live="polite">
+            {{ position() }} dari {{ images().length }}
+          </p>
+        </div>
+        <button
+          hlmBtn
+          variant="ghost"
+          size="icon"
+          type="button"
+          aria-label="Tutup pratinjau"
+          (click)="close()"
+        >
+          <ng-icon name="lucideX" size="1.25rem" />
+        </button>
+      </header>
+
+      <div class="bg-muted/40 relative flex min-h-0 flex-1 items-center justify-center p-4">
+        <button
+          hlmBtn
+          variant="secondary"
+          size="icon"
+          type="button"
+          class="absolute left-3 z-10"
+          aria-label="Gambar sebelumnya"
+          [disabled]="position() === 1"
+          (click)="step(-1)"
+        >
+          <ng-icon name="lucideChevronLeft" size="1.25rem" />
+        </button>
+
+        <img [src]="image.url" [alt]="image.name" class="max-h-[65vh] max-w-full object-contain" />
+
+        <button
+          hlmBtn
+          variant="secondary"
+          size="icon"
+          type="button"
+          class="absolute right-3 z-10"
+          aria-label="Gambar berikutnya"
+          [disabled]="position() === images().length"
+          (click)="step(1)"
+        >
+          <ng-icon name="lucideChevronRight" size="1.25rem" />
+        </button>
+      </div>
+
+      @if (showPrimaryAction() || canDelete()) {
+        <footer class="flex justify-end gap-2 border-t px-4 py-3">
+          @if (showPrimaryAction()) {
+            <button
+              hlmBtn
+              variant="outline"
+              size="sm"
+              type="button"
+              [disabled]="image.isPrimary"
+              (click)="setPrimary.emit(image)"
+            >
+              <ng-icon name="lucideStar" size="1rem" />
+              {{ image.isPrimary ? 'Gambar utama' : 'Jadikan utama' }}
+            </button>
+          }
+          @if (canDelete()) {
+            <button hlmBtn variant="destructive" size="sm" type="button" (click)="remove.emit(image)">
+              Hapus
+            </button>
+          }
+        </footer>
+      }
+    </div>
+  }
+</dialog>

@@ -1,0 +1,32 @@
+<div class="flex flex-col gap-4">
+  <app-app-page-header title="Form Pembelian" description="Pembelian barang atau jasa" />
+
+  <div class="grid grid-cols-3 gap-2">
+    <div class="col-span-3 md:col-span-2">
+      <div class="section bg-card p-4" hlmP>
+        <app-purchase-form (submitted)="onSubmitted($event)" />
+      </div>
+    </div>
+    <div class="col-span-3 md:col-span-1">
+      <div class="shadow-sm border border-brand-mushroom/20 flex flex-col gap-4 p-4">
+        <h2 class="text-lg font-bold">Hasil</h2>
+        @if (result(); as data) {
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <app-display-field label="Jenis pembelian">
+              {{ optionLabel(purchaseType, data.purchaseType) }}
+            </app-display-field>
+            <app-display-field type="date" label="Tanggal pembelian">
+              {{ purchaseDateLabel(data.purchaseDate) }}
+            </app-display-field>
+            <app-display-field label="Unit operasional">
+              {{ optionLabel(operationalUnit, data.operationalUnit) }}
+            </app-display-field>
+            <app-display-field type="currency" label="Grand total" [value]="data.grandTotal" />
+          </div>
+        } @else {
+          <app-empty-data />
+        }
+      </div>
+    </div>
+  </div>
+</div>

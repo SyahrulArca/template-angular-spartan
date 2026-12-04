@@ -5,7 +5,7 @@ import type { AuthUser } from './auth.types';
  * State container session auth (signals).
  *
  * Tidak melakukan HTTP — orchestration ada di `AuthService`.
- * Token disimpan di httpOnly cookie oleh backend, bukan di service ini.
+ * Token tidak disimpan di service ini (backend httpOnly atau cookie JS — lihat `NG_APP_AUTH_STORAGE`).
  */
 @Injectable({
   providedIn: 'root',

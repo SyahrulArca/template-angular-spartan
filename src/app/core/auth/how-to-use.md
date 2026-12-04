@@ -4,7 +4,14 @@ Modul auth terpisah dari HTTP transport (`core/services/api`).
 
 ## Prinsip
 
-> **Token disimpan di httpOnly cookie oleh backend.** Modul ini tidak menyimpan token di frontend.
+Mode dipilih lewat `NG_APP_AUTH_STORAGE` di `.env` — checklist lengkap: [`docs/development/environment.md`](../../../../docs/development/environment.md), acuan salinan [`.env.example`](../../../../.env.example):
+
+| Mode | Nilai env | Perilaku |
+| ---- | --------- | -------- |
+| Backend (default) | `backend` | Token di **httpOnly cookie** dari `Set-Cookie` API; browser kirim lewat `withCredentials`. |
+| Frontend | `frontend` | Token dari **body** login/refresh → disimpan cookie JS → request pakai header `Authorization: Bearer`. |
+
+> Cookie mode frontend **bukan** httpOnly (harus bisa dibaca interceptor). Untuk produksi, mode `backend` tetap lebih aman.
 
 | Layer | Folder | Peran |
 | ----- | ------ | ----- |
@@ -31,10 +38,10 @@ core/auth/
 Registrasi di `app.config.ts`:
 
 ```typescript
-provideHttpClient(withInterceptors([apiInterceptor, authInterceptor])),
+provideHttpClient(withInterceptors([apiInterceptor, authRequestInterceptor, authInterceptor])),
 ```
 
-Urutan: **api** dulu (credentials) → **auth** (401 retry).
+Urutan: **api** (credentials) → **authRequest** (Bearer mode frontend) → **auth** (401 retry).
 
 ---
 

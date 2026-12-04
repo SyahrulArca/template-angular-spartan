@@ -1,0 +1,58 @@
+<a
+  class="bg-background text-foreground border-border focus:ring-ring sr-only absolute start-3 top-3 z-20 border px-3 py-2 text-xs font-medium focus:not-sr-only focus:ring-1"
+  [href]="'#' + mainDomId"
+  (click)="skipToContent($event)"
+>
+  {{ skipLabel() }}
+</a>
+
+<div hlmSidebarWrapper class="h-full min-h-0 w-full max-h-full overflow-hidden">
+  @if (hasSidebar()) {
+    <hlm-sidebar variant="inset" collapsible="icon">
+      <aside class="flex h-full min-h-0 flex-col" [id]="sidebarDomId">
+        <nav
+          class="flex min-h-0 flex-1 flex-col max-md:[&_a]:min-h-11 max-md:[&_button]:min-h-11"
+          [attr.aria-label]="sidebarLabel()"
+          (click)="closeMobileOnNavigate($event)"
+        >
+          <ng-content select="[shellSidebar]" />
+        </nav>
+      </aside>
+    </hlm-sidebar>
+  }
+
+  <main
+    hlmSidebarInset
+    [id]="mainDomId"
+    tabindex="-1"
+    class="min-h-0 h-full max-h-full overflow-x-hidden overflow-y-hidden focus:outline-none focus-visible:ring-ring focus-visible:ring-1"
+  >
+    <div [class]="frameClass()">
+      <header [class]="headerClass()">
+        @if (hasSidebar()) {
+          <button
+            hlmSidebarTrigger
+            variant="ghost"
+            size="icon-sm"
+            type="button"
+            class="max-md:min-h-11 max-md:min-w-11"
+            [srOnlyText]="menuLabel()"
+            [attr.aria-expanded]="sidebarExpanded()"
+            [attr.aria-controls]="sidebarDomId"
+          ></button>
+        }
+        <div class="flex min-w-0 flex-1 items-center">
+          <ng-content select="[shellHeader]" />
+        </div>
+      </header>
+
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <ng-content />
+      </div>
+
+      <footer [class]="footerClass()">
+        <ng-content select="[shellFooter]" />
+      </footer>
+    </div>
+  </main>
+</div>

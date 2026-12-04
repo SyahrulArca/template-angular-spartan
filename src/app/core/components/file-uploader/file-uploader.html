@@ -1,0 +1,74 @@
+<input
+  #fileInput
+  type="file"
+  class="hidden"
+  tabindex="-1"
+  aria-hidden="true"
+  [accept]="acceptAttr()"
+  [disabled]="isDisabled()"
+  (change)="onInputChange($event)"
+/>
+
+<div
+  class="flex flex-col gap-2"
+  (dragover)="onDragOver($event)"
+  (dragleave)="dragging.set(false)"
+  (drop)="onDrop($event)"
+>
+  @if (file(); as selected) {
+    <div class="border-border bg-muted/20 flex items-center gap-3 rounded-lg border p-3">
+      <div
+        class="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-md text-xs font-semibold"
+      >
+        {{ typeLabel(selected.name) }}
+      </div>
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-sm font-medium">{{ selected.name }}</p>
+        <p class="text-muted-foreground text-xs">{{ formatSize(selected.size) }}</p>
+      </div>
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        [disabled]="isDisabled()"
+        [attr.aria-label]="'Hapus ' + selected.name"
+        (click)="remove()"
+      >
+        <ng-icon name="lucideTrash2" class="size-4" />
+      </button>
+    </div>
+
+    <button
+      hlmBtn
+      type="button"
+      variant="link"
+      class="h-auto self-start p-0 text-xs"
+      [disabled]="isDisabled()"
+      (click)="open()"
+    >
+      Ganti file
+    </button>
+  } @else {
+    <button
+      type="button"
+      class="bg-muted/30 hover:bg-muted/50 text-muted-foreground focus-visible:ring-ring flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-8 text-center text-sm outline-none transition-colors focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50"
+      [class.border-primary]="dragging()"
+      [attr.id]="inputId() || null"
+      [attr.aria-describedby]="ariaDescribedby()"
+      [attr.aria-label]="placeholderText()"
+      [disabled]="isDisabled()"
+      (click)="open()"
+    >
+      <div class="bg-muted text-muted-foreground flex size-12 items-center justify-center rounded-full">
+        <ng-icon name="lucideUpload" class="size-6" />
+      </div>
+      <span class="font-medium">{{ placeholderText() }}</span>
+      <span class="text-xs">{{ extensionsLabel() }} · maks. {{ maxSizeMb() }} MB</span>
+    </button>
+  }
+
+  @if (inlineError(); as message) {
+    <p class="text-destructive text-sm" role="alert">{{ message }}</p>
+  }
+</div>

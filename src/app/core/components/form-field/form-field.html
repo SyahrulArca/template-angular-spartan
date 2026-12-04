@@ -1,0 +1,191 @@
+<div class="grid gap-2">
+  @if (label()) {
+    <label hlmLabel [for]="id()" class="inline-flex items-center gap-1">
+      <span>{{ label() }}</span>
+      @if (isRequired()) {
+        <span class="text-red-500" aria-hidden="true">*</span>
+      }
+      @if (showInformation() && informationTooltip(); as tip) {
+        <button
+          type="button"
+          class="text-muted-foreground hover:text-foreground -me-0.5 inline-flex shrink-0 items-center rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          [id]="informationId()"
+          [hlmTooltip]="tip"
+          position="top"
+          aria-label="Informasi tambahan"
+          (click)="$event.preventDefault(); $event.stopPropagation()"
+        >
+          <ng-icon name="lucideCircleQuestionMark" class="h-3.5 w-3.5" />
+        </button>
+      }
+    </label>
+  }
+
+  @switch (type()) {
+    @case ('textarea') {
+      <textarea
+        hlmTextarea
+        [id]="id()"
+        [formControl]="control()"
+        [placeholder]="placeholder()"
+        [attr.rows]="props()['rows']"
+        [attr.required]="isRequired() ? '' : null"
+        [attr.aria-required]="isRequired() ? 'true' : null"
+        [attr.aria-invalid]="error() ? 'true' : null"
+        [attr.aria-describedby]="describedBy()"
+      ></textarea>
+    }
+    @case ('select') {
+      <hlm-select [formControl]="control()" [itemToString]="selectItemToString">
+        <hlm-select-trigger class="w-full" [buttonId]="id()" [forceInvalid]="!!error()">
+          <hlm-select-value [placeholder]="placeholder()" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal class="w-full min-w-(--radix-select-trigger-width)">
+          @for (option of options(); track option.value) {
+            <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select>
+    }
+    @case ('file') {
+      <app-file-uploader
+        [control]="fileControl()"
+        [inputId]="id()"
+        [ariaDescribedby]="describedBy()"
+        [disabled]="isDisabled()"
+        [showErrors]="false"
+        [allowedExtensions]="fileUploaderProps().allowedExtensions"
+        [allowedMimeTypes]="fileUploaderProps().allowedMimeTypes"
+        [maxSizeMb]="fileUploaderProps().maxSizeMb"
+        [placeholderText]="fileUploaderProps().placeholderText"
+      />
+    }
+    @case ('avatar') {
+      <app-single-image
+        variant="avatar"
+        [control]="imageControl()"
+        [inputId]="id()"
+        [ariaDescribedby]="describedBy()"
+        [disabled]="isDisabled()"
+        [accept]="uploaderProps().accept"
+        [maxSizeMb]="uploaderProps().maxSizeMb"
+        [placeholderText]="uploaderProps().placeholderText"
+      />
+    }
+    @case ('image') {
+      <app-single-image
+        variant="regular"
+        [control]="imageControl()"
+        [inputId]="id()"
+        [ariaDescribedby]="describedBy()"
+        [disabled]="isDisabled()"
+        [accept]="uploaderProps().accept"
+        [maxSizeMb]="uploaderProps().maxSizeMb"
+        [placeholderText]="uploaderProps().placeholderText"
+      />
+    }
+    @case ('numberInput') {
+      <app-number-input
+        [formControl]="numberControl()"
+        [inputId]="id()"
+        [placeholder]="placeholder()"
+        [decimal]="numberInputProps().decimal"
+        [allowNegative]="numberInputProps().allowNegative"
+        [min]="numberInputProps().min"
+        [max]="numberInputProps().max"
+        [prefix]="numberInputProps().prefix"
+        [suffix]="numberInputProps().suffix"
+        [format]="numberInputProps().format"
+        [ariaDescribedby]="describedBy()"
+        [ariaInvalid]="error() ? true : undefined"
+      />
+    }
+    @case ('asyncCombobox') {
+      @if (asyncComboboxField(); as ac) {
+        <app-async-combobox
+          [formControl]="control()"
+          [inputId]="id()"
+          [placeholder]="asyncComboboxPlaceholder()"
+          [loadOptions]="ac.loadOptions"
+          [getOptionLabel]="ac.getOptionLabel"
+          [getOptionValue]="ac.getOptionValue"
+          [debounceMs]="ac.debounceMs ?? 300"
+          [minSearchLength]="ac.minSearchLength ?? 0"
+          [clearable]="ac.clearable ?? true"
+          [emptyText]="ac.emptyText ?? 'No results found'"
+          [loadingText]="ac.loadingText ?? 'Loading...'"
+          [errorText]="ac.errorText ?? 'Unable to load options'"
+          [ariaDescribedby]="describedBy()"
+          [ariaRequired]="isRequired() ? 'true' : null"
+          [ariaInvalid]="error() ? true : undefined"
+        />
+      } @else {
+        <p class="text-destructive text-sm" role="alert" [id]="errorId()">
+          Konfigurasi tidak lengkap: isi <code class="text-xs">fieldProps</code> dengan
+          <code class="text-xs">loadOptions</code>, <code class="text-xs">getOptionLabel</code>, dan
+          <code class="text-xs">getOptionValue</code>.
+        </p>
+      }
+    }
+    @case ('date') {
+      <hlm-date-picker
+        [formControl]="dateControl()"
+        [min]="dateFieldProps().min"
+        [max]="dateFieldProps().max"
+        [captionLayout]="dateFieldProps().captionLayout"
+        [autoCloseOnSelect]="dateFieldProps().autoCloseOnSelect"
+        [formatDate]="dateFieldProps().formatDate"
+      >
+        <hlm-date-picker-trigger class="w-full" [buttonId]="id()">
+          {{ placeholder() || 'Pilih tanggal' }}
+        </hlm-date-picker-trigger>
+      </hlm-date-picker>
+    }
+    @case ('dateRange') {
+      <hlm-date-range-picker
+        [formControl]="dateRangeControl()"
+        [min]="dateFieldProps().min"
+        [max]="dateFieldProps().max"
+        [captionLayout]="dateFieldProps().captionLayout"
+        [autoCloseOnEndSelection]="dateFieldProps().autoCloseOnEndSelection"
+        [formatDates]="dateFieldProps().formatDates"
+      >
+        <hlm-date-picker-trigger class="w-full" [buttonId]="id()">
+          {{ placeholder() || 'Pilih rentang tanggal' }}
+        </hlm-date-picker-trigger>
+      </hlm-date-range-picker>
+    }
+    @case ('custom') {
+      <ng-content />
+    }
+    @default {
+      <input
+        hlmInput
+        [id]="id()"
+        [type]="type()"
+        [formControl]="control()"
+        [placeholder]="placeholder()"
+        [attr.autocomplete]="props()['autocomplete']"
+        [attr.min]="props()['min']"
+        [attr.max]="props()['max']"
+        [attr.step]="props()['step']"
+        [attr.required]="isRequired() ? '' : null"
+        [attr.aria-required]="isRequired() ? 'true' : null"
+        [attr.aria-invalid]="error() ? 'true' : null"
+        [attr.aria-describedby]="describedBy()"
+      />
+    }
+  }
+
+  @if (error(); as message) {
+    <p [id]="errorId()" class="text-destructive text-sm" aria-live="polite">{{ message }}</p>
+  } @else if (hint()) {
+    <p [id]="hintId()" class="text-muted-foreground text-sm">{{ hint() }}</p>
+  }
+</div>
+
+<ng-template #informationComponentTooltip>
+  @if (informationComponent(); as component) {
+    <ng-container *ngComponentOutlet="component" />
+  }
+</ng-template>

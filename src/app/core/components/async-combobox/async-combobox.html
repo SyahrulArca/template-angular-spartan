@@ -1,0 +1,54 @@
+<div hlmField>
+  @if (label()) {
+    <label hlmFieldLabel [for]="resolvedInputId()">
+      {{ label() }}
+      @if (isRequired()) {
+        <span class="text-destructive" aria-hidden="true"> *</span>
+      }
+    </label>
+  }
+  <hlm-autocomplete
+    class="w-full"
+    [disabled]="isDisabled()"
+    [(value)]="value"
+    [(search)]="search"
+    [itemToString]="itemToString"
+    [isItemEqualToValue]="isItemEqualToValue"
+    (valueChange)="onValuePicked()"
+  >
+    <hlm-autocomplete-input
+      [inputId]="resolvedInputId()"
+      [placeholder]="placeholder()"
+      [showClear]="clearable()"
+      [aria-describedby]="ariaDescribedby()"
+      [aria-required]="ariaRequired()"
+      [aria-invalid]="ariaInvalid()"
+      [forceInvalid]="ariaInvalid() === true"
+      (blur)="onBlur()"
+    />
+    <hlm-autocomplete-content *hlmAutocompletePortal>
+      @if (loading()) {
+        <hlm-autocomplete-status>
+          <hlm-spinner />
+          {{ loadingText() }}
+        </hlm-autocomplete-status>
+      } @else if (error()) {
+        <hlm-autocomplete-status role="alert">
+          {{ errorText() }}
+        </hlm-autocomplete-status>
+      }
+      <div hlmAutocompleteList>
+        @if (!loading() && !error()) {
+          @for (option of options(); track optionKey(option)) {
+            <hlm-autocomplete-item [value]="option">
+              {{ getOptionLabel()(option) }}
+            </hlm-autocomplete-item>
+          }
+        }
+      </div>
+      @if (!loading() && !error() && showEmpty()) {
+        <hlm-autocomplete-empty>{{ emptyText() }}</hlm-autocomplete-empty>
+      }
+    </hlm-autocomplete-content>
+  </hlm-autocomplete>
+</div>

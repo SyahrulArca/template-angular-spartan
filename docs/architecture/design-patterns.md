@@ -48,7 +48,7 @@ Auth dipecah dua class, keduanya `providedIn: 'root'`:
 | `AuthSessionService` | Tidak                  | Signal: `isAuthenticated`, `currentUser`, `sessionReady` |
 | `AuthService`        | Ya, lewat `ApiService` | `login`, `logout`, `bootstrapSession`, `refreshSession`  |
 
-UI dan guard membaca signal lewat facade (`auth.isAuthenticated`), bukan lewat session service. Session tidak menyimpan token; cookie httpOnly milik backend.
+UI dan guard membaca signal lewat facade (`auth.isAuthenticated`), bukan lewat session service. Session tidak menyimpan token; penyimpanan mengikuti `NG_APP_AUTH_STORAGE` (`backend`: httpOnly dari API; `frontend`: cookie JS + Bearer).
 
 `refreshSession()` memakai `shareReplay` + field `refreshRequest$`. Beberapa 401 bersamaan hanya memicu **satu** `POST /auth/refresh`.
 
@@ -61,9 +61,10 @@ Bukan class `CanActivate` / `HttpInterceptor`.
 | `authGuard`       | `core/auth/auth.guard.ts`              | Tunggu session siap. Belum login → `/login?redirect_uri=` atau redirect SSO |
 | `guestGuard`      | sama                                   | Sudah login → `/dashboard`. Mode SSO tidak menampilkan form lokal           |
 | `apiInterceptor`  | `core/services/api/api.interceptor.ts` | Default `withCredentials: true`                                             |
+| `authRequestInterceptor` | `core/auth/auth-request.interceptor.ts` | Mode `frontend`: Bearer dari cookie access |
 | `authInterceptor` | `core/auth/auth.interceptor.ts`        | 401 → `refreshSession()` → ulang request yang sama                          |
 
-Urutan di `provideHttpClient`: `apiInterceptor` dulu, lalu `authInterceptor`.
+Urutan di `provideHttpClient`: `apiInterceptor` → `authRequestInterceptor` → `authInterceptor`. Mode storage: `NG_APP_AUTH_STORAGE`.
 
 `HttpContext` token `SKIP_AUTH` dan `SKIP_REFRESH` (`api.context.ts`) menandai request yang tidak boleh masuk siklus refresh — login, logout, dan refresh itu sendiri. `ApiService` yang menerjemahkan `{ skipAuth, skipRefresh }` di config menjadi context.
 
@@ -130,7 +131,7 @@ Preferensi yang harus bertahan antar refresh (tema, format angka) baru layak jad
 | NgModule feature                                 | standalone + `loadComponent`                            |
 | NgRx / signal store global                       | signal service root, atau store di `providers` page     |
 | Repository interface                             | `TaskStore` langsung; seam-nya method store             |
-| Token di `localStorage` / header `Authorization` | cookie httpOnly + `withCredentials`                     |
+| Token di `localStorage` | mode `backend`: httpOnly + credentials; mode `frontend`: cookie JS + Bearer |
 | SSR / `provideClientHydration`                   | `bootstrapApplication` dari `@angular/platform-browser` |
 | CSS per component                                | Tailwind di template                                    |
 
@@ -141,3 +142,4 @@ Preferensi yang harus bertahan antar refresh (tema, format angka) baru layak jad
 - [structure-folder.md](./structure-folder.md)
 - [conventions/component-conventions.md](../conventions/component-conventions.md)
 - [api/api-service.md](../api/api-service.md)
+- [development/environment.md](../development/environment.md) — `.env` auth & kontrak API

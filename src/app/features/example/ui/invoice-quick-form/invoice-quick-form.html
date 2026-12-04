@@ -1,0 +1,31 @@
+<form
+  appFormShellSingle
+  title="Form shell single"
+  description="Contoh FormShellSingle + app-form-field (example page, di dalam app-shell)."
+  submitLabel="Simpan draft"
+  [formGroup]="form"
+  [submitting]="submitting()"
+  (ngSubmit)="submit()"
+  (cancelled)="form.reset()"
+>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <app-form-field
+      [control]="form.controls.email"
+      type="email"
+      label="Email"
+      [isRequired]="true"
+      placeholder="nama@email.com"
+      [errorMessages]="emailErrors"
+    />
+
+    <app-form-field
+      [control]="form.controls.subject"
+      type="text"
+      label="Subject"
+      [isRequired]="true"
+      placeholder="Website redesign"
+      hint="Maksimal 120 karakter."
+      [errorMessages]="subjectErrors"
+    />
+  </div>
+</form>

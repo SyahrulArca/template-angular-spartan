@@ -32,6 +32,19 @@ export const routes: Routes = [
         data: { breadcrumb: 'Tasks' },
       },
       {
+        path: 'example',
+        loadComponent: () => import('./features/example/example').then((m) => m.Example),
+        title: 'Example',
+        data: { breadcrumb: 'Example' },
+      },
+      {
+        path: 'belajar/form',
+        loadComponent: () =>
+          import('./features/belajar/belajar-form/belajar-form').then((m) => m.BelajarForm),
+        title: 'Belajar form',
+        data: { breadcrumb: 'Form' },
+      },
+      {
         path: 'settings',
         loadComponent: () => import('./features/settings/settings').then((m) => m.Settings),
         title: 'Settings',

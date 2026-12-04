@@ -11,13 +11,23 @@ Selama `canActivate: [authGuard]` pada shell tetap dikomentari, `/dashboard`, `/
 
 Guard tidak memanggil HTTP. Ia menunggu bootstrap session selesai, lalu membaca signal `isAuthenticated`.
 
+### Auth storage vs SSO (dua sumbu berbeda)
+
+| Sumbu | Env | Pengaruh ke guard |
+| ----- | --- | ----------------- |
+| **Storage** | `NG_APP_AUTH_STORAGE` (`backend` \| `frontend`) | Hanya lewat **bootstrap** & HTTP di `AuthService` / interceptor — guard tetap cek `isAuthenticated` saja. |
+| **Entry login** | `NG_APP_USE_SSO`, `NG_APP_REDIRECT_SSO` | Menentukan redirect ke `/login` lokal vs halaman SSO eksternal. |
+
+Detail `.env`, kontrak API mode `frontend`, dan checklist: [development/environment.md](../development/environment.md).
+
 ## Sebelum guard berjalan
 
 `app.config.ts` menjalankan `AuthService.bootstrapSession()` lewat `provideAppInitializer`:
 
-1. `GET /auth/me`. Sukses → `markAuthenticated(user)`.
-2. Gagal, dan `NG_APP_COOKIE_TENANT_KEY` plus `NG_APP_COOKIE_REFRESH_KEY` terisi → `POST /auth/refresh`, lalu `GET /auth/me` sekali lagi.
-3. `finalize` selalu memanggil `markSessionReady()`, baik session ada maupun tidak.
+1. Mode `frontend` tanpa access cookie → langsung `sessionReady`, belum login.
+2. `GET /auth/me`. Sukses → `markAuthenticated(user)`.
+3. Gagal → `POST /auth/refresh` jika diizinkan env (`backend`: tenant+refresh key terisi; `frontend`: refresh cookie ada), lalu `GET /auth/me` lagi.
+4. `finalize` selalu memanggil `markSessionReady()`.
 
 `ensureSessionReady()` di kedua guard menunggu signal `sessionReady`. Kalau initializer sudah selesai, pemanggilan ini langsung lolos.
 
@@ -96,3 +106,8 @@ Satu baris di parent shell melindungi semua child (`dashboard`, `tasks`, `settin
 `/login` tetap sibling di luar shell dan tetap memakai `guestGuard`, supaya redirect ke login tidak berputar.
 
 Guard khusus satu feature (bukan session global) bukan milik file ini. Itu `features/<nama>/guards/`, lihat [structure-folder.md](../architecture/structure-folder.md).
+
+## Lihat juga
+
+- [development/environment.md](../development/environment.md) — `NG_APP_AUTH_STORAGE` & kontrak API
+- [api/api-service.md](../api/api-service.md) — interceptor & `AuthService`

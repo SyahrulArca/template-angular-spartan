@@ -1,0 +1,89 @@
+{
+  "menu": {
+    "group": {
+      "analytics": "Analytics",
+      "transaction": "Transaction"
+    },
+    "item": {
+      "dashboard": "Dashboard",
+      "tasks": "Tasks (CRUD)",
+      "settings": "Settings"
+    }
+  },
+  "page": {
+    "dashboard": "Dashboard",
+    "tasks": "Tasks",
+    "settings": "Settings",
+    "login": "Sign in"
+  },
+  "wms": {
+    "stockCategory": {
+      "AVAILABLE": {
+        "label": "Available / Good Stock",
+        "description": "Stock in good condition, passed QC, and ready for internal processing or direct sale to customers"
+      },
+      "HOLD": {
+        "label": "Hold / Quarantine",
+        "description": "Stock temporarily held for quality inspection by the QC team or system quarantine"
+      },
+      "DAMAGED": {
+        "label": "Damaged / Broken",
+        "description": "Stock with physical damage or defects awaiting next steps (disposal or return)"
+      },
+      "EXPIRED": {
+        "label": "Expired Stock",
+        "description": "Stock past its expiry date, automatically locked by the system so it cannot be picked"
+      },
+      "COMPONENT": {
+        "label": "Raw Material / Component",
+        "description": "Raw materials or supporting materials allocated in the assembly/bundling area"
+      }
+    },
+    "transactionType": {
+      "INBOUND": {
+        "label": "Inbound Putaway",
+        "description": "Receipt of goods from suppliers (PO) or production into physical warehouse bin locations"
+      },
+      "OUTBOUND": {
+        "label": "Outbound Shipping",
+        "description": "Inventory issue from the warehouse for sales order or delivery order shipment"
+      },
+      "OPNAME_ADJ_IN": {
+        "label": "Stock Opname Adjustment In",
+        "description": "Stock increase adjustment when physical count is higher than system quantity"
+      },
+      "OPNAME_ADJ_OUT": {
+        "label": "Stock Opname Adjustment Out",
+        "description": "Stock decrease adjustment when physical count is lower than system quantity"
+      },
+      "DISPOSAL_OUT": {
+        "label": "Stock Disposal Out",
+        "description": "Permanent warehouse reduction due to destruction of damaged, defective, or expired goods"
+      },
+      "REPACK_OUT": {
+        "label": "Repack Source Consumed",
+        "description": "Quantity reduction on the single parent source lot split during repack"
+      },
+      "REPACK_IN": {
+        "label": "Repack Result Produced",
+        "description": "Quantity increase or new lot creation for repack break-bulk results"
+      },
+      "BUNDLE_OUT": {
+        "label": "Bundling Component Consumed",
+        "description": "Quantity reduction on component lots consumed to assemble a bundle package"
+      },
+      "BUNDLE_IN": {
+        "label": "Bundling Package Produced",
+        "description": "New lot quantity for a finished bundle package (e.g. parcel) after bundling"
+      },
+      "TRANSFER_OUT": {
+        "label": "Internal Transfer Issue",
+        "description": "Stock reduction at the source bin or warehouse for internal transfer between locations"
+      },
+      "TRANSFER_IN": {
+        "label": "Internal Transfer Receipt",
+        "description": "Stock increase at the destination bin or warehouse after internal transfer is physically received"
+      }
+    }
+  }
+}

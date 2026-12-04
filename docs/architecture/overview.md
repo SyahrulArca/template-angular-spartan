@@ -27,7 +27,7 @@ template-angular-spartan/
 
 | Folder          | Peran                                | Contoh                                                         |
 | --------------- | ------------------------------------ | -------------------------------------------------------------- |
-| `auth/`         | Session, login/logout, guard, 401    | `AuthService`, `authGuard`                                     |
+| `auth/`         | Session, login/logout, guard, 401, Bearer (mode frontend) | `AuthService`, `authGuard`, `authRequestInterceptor` |
 | `services/api/` | HTTP transport                       | `ApiService`, `apiInterceptor`                                 |
 | `services/`     | Service lintas halaman lain          | `ThemeService`, `ConfirmService`, `NumberFormatContextService` |
 | `config/`       | Data konfigurasi, bukan class        | `appEnv`, `appMenuSidebar`, `appHeaderProducts`                |
@@ -75,7 +75,7 @@ app.ts / app.config / app.routes
 
 1. `provideRouter(routes)`
 2. `provideSpartanHlm()` — overlay CDK (dialog, sheet, tooltip) aman di dalam layout `fixed`
-3. `provideHttpClient(withInterceptors([apiInterceptor, authInterceptor]))`
+3. `provideHttpClient(withInterceptors([apiInterceptor, authRequestInterceptor, authInterceptor]))`
 4. `provideAppInitializer` → `AuthService.bootstrapSession()`
 
 Initializer selesai dulu, baru aplikasi dianggap siap. Guard yang butuh session memanggil `ensureSessionReady()` supaya tidak membaca signal sebelum bootstrap selesai.
@@ -96,16 +96,21 @@ Initializer selesai dulu, baru aplikasi dianggap siap. Guard yang butuh session 
 
 `authGuard` sudah ada, tapi **belum dipasang** di route shell (`app.routes.ts` masih dikomentari). Selama itu, shell bisa dibuka tanpa session. Algoritmanya ada di [algorithm/guard.md](../algorithm/guard.md).
 
-## Dua jalur auth
+## Auth: storage + cara masuk
 
-`appEnv.useSso` (`NG_APP_USE_SSO`) memilih strategi di `auth-redirect.util.ts`:
+Dua konfigurasi **orthogonal** (lihat [development/environment.md](../development/environment.md)):
 
-| Mode                   | Perilaku                                                                 |
-| ---------------------- | ------------------------------------------------------------------------ |
-| Lokal (`useSso` false) | `/login` + `guestGuard`. Form memanggil `AuthService.login`.             |
-| SSO (`useSso` true)    | `guestGuard` / `authGuard` mengarahkan browser ke `NG_APP_REDIRECT_SSO`. |
+| Sumbu | Env utama | Perilaku |
+| ----- | --------- | -------- |
+| **Storage** | `NG_APP_AUTH_STORAGE` | `backend`: cookie httpOnly dari API. `frontend`: token JSON → cookie JS + Bearer. |
+| **Entry** | `NG_APP_USE_SSO`, `NG_APP_REDIRECT_SSO` | Form `/login` lokal vs redirect SSO (`auth-redirect.util.ts`). |
 
-Token tidak disimpan di frontend. Backend yang `Set-Cookie`. Detail HTTP ada di [api/api-service.md](../api/api-service.md).
+| Entry (`useSso`) | Perilaku |
+| ---------------- | -------- |
+| `false` | `/login` + `guestGuard`; form memanggil `AuthService.login`. |
+| `true` | Guard bisa redirect browser ke `NG_APP_REDIRECT_SSO`. |
+
+HTTP, interceptor, dan checklist backend: [api/api-service.md](../api/api-service.md). Alur guard: [algorithm/guard.md](../algorithm/guard.md).
 
 ## State
 
@@ -131,5 +136,6 @@ Store halaman sengaja tidak `providedIn: 'root'`, supaya state hilang saat page 
 - [ddd.md](./ddd.md) — pola yang dianjurkan: satu bounded context per feature
 - [design-patterns.md](./design-patterns.md) — pola yang dipakai, dengan file acuannya
 - [structure-folder.md](./structure-folder.md) — template folder feature
+- [development/environment.md](../development/environment.md) — `.env` & kontrak API auth
 - [development/create-page.md](../development/create-page.md) — menambah route + sidebar
 - [sample/tasks-crud.md](../sample/tasks-crud.md) — sample CRUD

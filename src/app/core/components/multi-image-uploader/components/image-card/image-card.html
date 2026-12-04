@@ -1,0 +1,122 @@
+<div
+  class="group bg-muted relative aspect-square overflow-hidden rounded-lg border"
+  [class.border-primary]="image().isPrimary"
+  [class.border-destructive]="image().status === 'error'"
+>
+  <button
+    type="button"
+    class="focus-visible:ring-ring block size-full outline-none focus-visible:ring-2 focus-visible:ring-inset disabled:cursor-default"
+    [disabled]="!canPreview()"
+    [attr.aria-label]="'Pratinjau ' + image().name"
+    (click)="preview.emit()"
+  >
+    <img [src]="image().url" [alt]="alt()" draggable="false" class="size-full object-cover" />
+  </button>
+
+  @if (image().isPrimary) {
+    <span
+      class="bg-primary text-primary-foreground absolute left-2 top-2 rounded px-1.5 py-0.5 text-[10px] font-semibold"
+    >
+      Utama
+    </span>
+  }
+
+  @if (image().status === 'uploading') {
+    <div
+      class="bg-background/70 absolute inset-0 flex flex-col items-center justify-center gap-1 text-xs font-medium"
+    >
+      <ng-icon name="lucideLoader2" size="1.25rem" class="animate-spin" />
+      @if (image().progress !== undefined) {
+        <span>{{ image().progress }}%</span>
+      }
+    </div>
+  } @else if (image().status === 'error') {
+    <span
+      class="bg-destructive text-destructive-foreground absolute bottom-2 left-2 flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
+      title="Gagal mengunggah"
+    >
+      <ng-icon name="lucideAlertCircle" size="0.75rem" /> Gagal
+    </span>
+  }
+
+  @if (image().status === 'uploading' && image().progress !== undefined) {
+    <div
+      class="bg-muted-foreground/30 absolute inset-x-0 bottom-0 h-1"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="image().progress"
+      aria-label="Progres unggah"
+    >
+      <div class="bg-primary h-full" [style.width.%]="image().progress"></div>
+    </div>
+  }
+
+  @if (hasActions()) {
+    @if (canRemove()) {
+      <button
+        hlmBtn
+        variant="secondary"
+        size="icon"
+        type="button"
+        class="absolute right-2 top-2 size-7"
+        [class]="reveal"
+        [attr.aria-label]="'Hapus ' + image().name"
+        title="Hapus"
+        (click)="remove.emit()"
+      >
+        <ng-icon name="lucideTrash2" size="1rem" />
+      </button>
+    }
+
+    @if (image().status !== 'uploading' && image().status !== 'error') {
+      <div
+        class="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-gradient-to-t from-black/60 to-transparent p-2"
+        [class]="reveal"
+      >
+        @if (canSort() && index() > 0) {
+          <button
+            hlmBtn
+            variant="secondary"
+            size="icon"
+            type="button"
+            class="size-7"
+            aria-label="Pindah ke kiri"
+            title="Pindah ke kiri"
+            (click)="move.emit(-1)"
+          >
+            <ng-icon name="lucideChevronLeft" size="1rem" />
+          </button>
+        }
+        @if (canSetPrimary() && !image().isPrimary) {
+          <button
+            hlmBtn
+            variant="secondary"
+            size="icon"
+            type="button"
+            class="size-7"
+            aria-label="Jadikan utama"
+            title="Jadikan utama"
+            (click)="makePrimary.emit()"
+          >
+            <ng-icon name="lucideStar" size="1rem" />
+          </button>
+        }
+        @if (canSort() && index() < count() - 1) {
+          <button
+            hlmBtn
+            variant="secondary"
+            size="icon"
+            type="button"
+            class="size-7"
+            aria-label="Pindah ke kanan"
+            title="Pindah ke kanan"
+            (click)="move.emit(1)"
+          >
+            <ng-icon name="lucideChevronRight" size="1rem" />
+          </button>
+        }
+      </div>
+    }
+  }
+</div>

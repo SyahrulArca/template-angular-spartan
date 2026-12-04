@@ -1,0 +1,22 @@
+{
+  "action": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "back": "Back",
+    "search": "Search",
+    "import": "Import",
+    "export": "Export"
+  },
+  "state": {
+    "loading": "Loading…",
+    "emptyTitle": "Empty data",
+    "emptyDescription": "There is no data to display. Try adjusting the filters or check back later."
+  },
+  "validation": {
+    "required": "This field is required"
+  }
+}

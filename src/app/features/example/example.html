@@ -1,0 +1,282 @@
+﻿<div class="flex flex-col gap-4">
+  <app-app-page-header
+    title="Example"
+    description="Demo komponen global: upload lampiran, form field, tabel invoice, toast, dan lainnya."
+  />
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>Attachment uploader</h2>
+      <p hlmCardDescription>
+        Multi-file mandiri (<code class="text-xs">app-attachment-uploader</code>) — tidak memakai
+        <code class="text-xs">app-form-field</code>. Nilai: <code class="text-xs">AttachmentItem[]</code>.
+      </p>
+    </div>
+    <div hlmCardContent>
+      <app-attachment-uploader-demo />
+    </div>
+  </section>
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>Form field · async combobox</h2>
+      <p hlmCardDescription>
+        <code class="text-xs">type="asyncCombobox"</code> — label/hint/error dari form field;
+        callback di <code class="text-xs">fieldProps</code>.
+      </p>
+    </div>
+    <div hlmCardContent>
+      <app-form-async-combobox-demo />
+    </div>
+  </section>
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>Form field · file</h2>
+      <p hlmCardDescription>
+        <code class="text-xs">type="file"</code> memakai
+        <code class="text-xs">app-file-uploader</code> (satu file dokumen, validasi ekstensi/MIME).
+      </p>
+    </div>
+    <div hlmCardContent>
+      <app-form-file-demo />
+    </div>
+  </section>
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>Multi image uploader</h2>
+      <p hlmCardDescription>
+        Galeri gambar produk (<code class="text-xs">app-multi-image-uploader</code>): drag-reorder CDK,
+        primary, lightbox <code class="text-xs">&lt;dialog&gt;</code>, status unggah. Terkontrol via
+        <code class="text-xs">[images]</code> + <code class="text-xs">(imagesChange)</code>.
+      </p>
+    </div>
+    <div hlmCardContent>
+      <app-multi-image-uploader-demo />
+    </div>
+  </section>
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>Form field · gambar</h2>
+      <p hlmCardDescription>
+        <code class="text-xs">app-form-field</code> dengan
+        <code class="text-xs">type="avatar"</code> /
+        <code class="text-xs">image</code> memakai
+        <code class="text-xs">app-single-image</code> di belakang layar.
+      </p>
+    </div>
+    <div hlmCardContent>
+      <app-form-image-demo />
+    </div>
+  </section>
+
+  <app-invoice-quick-form />
+  <app-invoice-lines-form />
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>Data table</h2>
+      <p hlmCardDescription>
+        Sample dari <code class="text-xs">invoices.sample.json</code>. Tanggal dihitung dari hari
+        ini, jadi preset dan status memotong baris tabel.
+      </p>
+    </div>
+    <div hlmCardContent class="flex flex-col gap-4">
+      <app-datatable-filter
+        [statuses]="invoices.statusOptions()"
+        [status]="invoices.status()"
+        [range]="invoices.range()"
+        (statusChange)="invoices.setStatus($event)"
+        (rangeChange)="invoices.setRange($event)"
+      >
+        <app-search-input
+          class="w-full sm:w-64"
+          placeholder="Cari invoice, email, subject..."
+          label="Cari invoice"
+          [value]="invoices.search()"
+          (valueChange)="invoices.setSearch($event)"
+        />
+        <button hlmBtn variant="outline" type="button">Export</button>
+        <button hlmBtn variant="outline" type="button" (click)="importOpen.set(true)">Import</button>
+        <app-invoice-filter-dialog />
+      </app-datatable-filter>
+
+      <app-invoice-table [invoices]="invoices.paged()" />
+
+      @if (invoices.filtered().length) {
+        <hlm-numbered-pagination
+          [totalItems]="invoices.filtered().length"
+          [pageSizes]="pageSizes"
+          [currentPage]="invoices.page()"
+          [itemsPerPage]="invoices.pageSize()"
+          (currentPageChange)="invoices.setPage($event)"
+          (itemsPerPageChange)="invoices.setPageSize($event)"
+        />
+      }
+    </div>
+  </section>
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>Async combobox</h2>
+      <p hlmCardDescription>
+        Demo <code class="text-xs">app-async-combobox</code> ke
+        <code class="text-xs">dummyjson.com/users/search?q=…&amp;limit=10</code> — coba ketik
+        <strong class="font-medium">john</strong>.
+      </p>
+    </div>
+    <div hlmCardContent class="flex max-w-md flex-col gap-3">
+      <app-async-combobox
+        label="User"
+        [isRequired]="true"
+        placeholder="Cari nama, mis. john…"
+        [loadOptions]="loadDummyJsonUsers"
+        [getOptionLabel]="dummyJsonUserLabel"
+        [getOptionValue]="dummyJsonUserValue"
+        [debounceMs]="300"
+        [minSearchLength]="3"
+        [(value)]="demoDummyJsonUser"
+      />
+      @if (demoDummyJsonUser(); as user) {
+        <p class="text-muted-foreground text-sm">
+          Terpilih:
+          <span class="text-foreground font-medium">{{ user.firstName }} {{ user.lastName }}</span>
+          (id {{ user.id }}) — {{ user.email }}
+        </p>
+      }
+    </div>
+  </section>
+
+  <app-import-data-dialog
+    [(open)]="importOpen"
+    [loading]="importLoading()"
+    [onDownloadTemplate]="onImportDownloadTemplate"
+    [onUploaded]="onImportUploaded"
+  />
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>Custom toast</h2>
+      <p hlmCardDescription>
+        Trigger each toast type from <code class="text-xs">appToast()</code> in
+        <code class="text-xs">core/components/app-toast</code>.
+      </p>
+    </div>
+    <div hlmCardContent class="flex flex-col gap-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <button hlmBtn type="button" variant="success" (click)="showSuccess()">Success</button>
+        <button hlmBtn variant="outline" type="button" (click)="showInfo()">Info</button>
+        <button hlmBtn variant="outline" type="button" (click)="showWarning()">Warning</button>
+        <button hlmBtn variant="destructive" type="button" (click)="showError()">Error</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button hlmBtn variant="secondary" type="button" (click)="showWithDescription()">
+          With description
+        </button>
+        <button hlmBtn variant="secondary" type="button" (click)="showWithAction()">
+          With action
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <p class="text-muted-foreground text-sm">Location</p>
+        <div class="flex flex-wrap items-center gap-2">
+          @for (location of toastLocations; track location) {
+            <button
+              hlmBtn
+              variant="outline"
+              size="sm"
+              type="button"
+              (click)="showAtLocation(location)"
+            >
+              {{ location }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>Custom alert dialog</h2>
+      <p hlmCardDescription>
+        Trigger each alert type from <code class="text-xs">appAlert()</code> in
+        <code class="text-xs">core/components/app-alert-dialog</code> (SweetAlert-style, Spartan
+        dialog).
+      </p>
+    </div>
+    <div hlmCardContent class="flex flex-col gap-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <button hlmBtn type="button" variant="success" (click)="showAlertSuccess()">Success</button>
+        <button hlmBtn variant="outline" type="button" (click)="showAlertInfo()">Info</button>
+        <button hlmBtn variant="outline" type="button" (click)="showAlertWarning()">Warning</button>
+        <button hlmBtn variant="destructive" type="button" (click)="showAlertError()">Error</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button hlmBtn variant="secondary" type="button" (click)="showAlertWithDescription()">
+          With description
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>Confirm dialog</h2>
+      <p hlmCardDescription>
+        Buka dialog konfirmasi secara imperative lewat
+        <code class="text-xs">inject(ConfirmService)</code> di
+        <code class="text-xs">core/services/confirm</code>.
+      </p>
+    </div>
+    <div hlmCardContent class="flex flex-wrap items-center gap-3">
+      <button hlmBtn type="button" (click)="openDefaultConfirm()">Default</button>
+      <button hlmBtn variant="destructive" type="button" (click)="openDestructiveConfirm()">
+        Destructive
+      </button>
+    </div>
+  </section>
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>Empty data</h2>
+      <p hlmCardDescription>
+        Tampilan kosong dari <code class="text-xs">core/components/empty-data</code>; tombol di
+        bawah diisi lewat <code class="text-xs">ng-content</code>.
+      </p>
+    </div>
+    <div hlmCardContent>
+      <app-empty-data>
+        <button hlmBtn variant="outline" type="button" (click)="showInfo()">Refresh</button>
+      </app-empty-data>
+    </div>
+  </section>
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>Getting started</h2>
+      <p hlmCardDescription>
+        This layout includes sidebar navigation, breadcrumbs, dark mode, and toast notifications.
+      </p>
+    </div>
+    <div hlmCardContent>
+      <div class="flex flex-wrap items-center gap-3">
+        <button hlmBtn variant="outline" type="button" disabled>
+          <hlm-spinner />
+          Loading example
+        </button>
+      </div>
+      <div class="mt-4">
+        <p hlmP class="text-foreground">
+          Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quos.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</div>

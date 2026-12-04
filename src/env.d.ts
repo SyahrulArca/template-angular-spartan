@@ -9,6 +9,11 @@ declare interface Env {
   readonly NG_APP_REDIRECT_SSO: string;
   readonly NG_APP_COOKIE_TENANT_KEY: string;
   readonly NG_APP_COOKIE_REFRESH_KEY: string;
+  readonly NG_APP_AUTH_STORAGE: string;
+  readonly NG_APP_AUTH_ACCESS_COOKIE_NAME: string;
+  readonly NG_APP_AUTH_REFRESH_COOKIE_NAME: string;
+  readonly NG_APP_AUTH_RESPONSE_ACCESS_KEY: string;
+  readonly NG_APP_AUTH_RESPONSE_REFRESH_KEY: string;
 }
 
 declare interface ImportMeta {

@@ -20,13 +20,19 @@ import {
   AUTH_ME_PATH,
   AUTH_REFRESH_PATH,
 } from './auth.constants';
-import { shouldRecoverSessionViaRefresh } from './auth-cookie.util';
+import {
+  clearFrontendAuthCookies,
+  isFrontendAuthStorage,
+  persistAuthTokensFromBody,
+  readAccessToken,
+  shouldRecoverSessionViaRefresh,
+} from './auth-cookie.util';
 import { AuthSessionService } from './auth-session.service';
 import type { AuthUser, LoginCredentials } from './auth.types';
 
 /**
  * Facade auth — login, logout, refresh, bootstrap session.
- * Cookie auth diset/hapus oleh backend; service ini hanya orchestration + state UI.
+ * Mode `backend`: cookie httpOnly dari API. Mode `frontend`: token body → cookie JS (`appEnv.authStorage`).
  */
 @Injectable({
   providedIn: 'root',
@@ -41,19 +47,27 @@ export class AuthService {
   readonly sessionReady = this.session.sessionReady;
 
   login(credentials: LoginCredentials): Observable<void> {
-    return this.api.post<void>(AUTH_LOGIN_PATH, credentials, { skipAuth: true }).pipe(
-      tap(() => this.session.markAuthenticated()),
+    return this.api.post<unknown>(AUTH_LOGIN_PATH, credentials, { skipAuth: true }).pipe(
+      tap((body) => {
+        persistAuthTokensFromBody(body);
+        this.session.markAuthenticated();
+      }),
+      map(() => void 0),
     );
   }
 
   logout(): Observable<void> {
     return this.api.post<void>(AUTH_LOGOUT_PATH, null).pipe(
-      tap(() => this.session.clearSession()),
+      tap(() => this.clearSession()),
     );
   }
 
   /** Validasi session dari cookie (mis. saat app boot). */
   bootstrapSession(): Observable<AuthUser | null> {
+    if (isFrontendAuthStorage() && !readAccessToken()) {
+      return of(null).pipe(finalize(() => this.session.markSessionReady()));
+    }
+
     return this.fetchCurrentUser().pipe(
       catchError(() => this.recoverSessionViaRefresh()),
       finalize(() => this.session.markSessionReady()),
@@ -66,20 +80,17 @@ export class AuthService {
     );
   }
 
-  /**
-   * Access token expired tapi refresh + tenant cookie (httpOnly) masih ada.
-   * Browser kirim cookie otomatis via `withCredentials` ke `/auth/refresh`.
-   */
+  /** Bootstrap gagal `/auth/me` — coba `/auth/refresh` jika env mengizinkan (backend atau frontend). */
   private recoverSessionViaRefresh(): Observable<AuthUser | null> {
     if (!shouldRecoverSessionViaRefresh()) {
-      this.session.clearSession();
+      this.clearSession();
       return of(null);
     }
 
     return this.refreshSession().pipe(
       switchMap(() => this.fetchCurrentUser()),
       catchError(() => {
-        this.session.clearSession();
+        this.clearSession();
         return of(null);
       }),
     );
@@ -106,9 +117,12 @@ export class AuthService {
     }
 
     this.refreshRequest$ = this.api
-      .post<void>(AUTH_REFRESH_PATH, null, { skipAuth: true, skipRefresh: true })
+      .post<unknown>(AUTH_REFRESH_PATH, null, { skipAuth: true, skipRefresh: true })
       .pipe(
-        tap(() => this.session.markAuthenticated()),
+        tap((body) => {
+          persistAuthTokensFromBody(body);
+          this.session.markAuthenticated();
+        }),
         map(() => void 0),
         shareReplay({ bufferSize: 1, refCount: false }),
         finalize(() => {
@@ -120,6 +134,7 @@ export class AuthService {
   }
 
   clearSession(): void {
+    clearFrontendAuthCookies();
     this.session.clearSession();
   }
 }

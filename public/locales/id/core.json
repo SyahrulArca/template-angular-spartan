@@ -1,0 +1,22 @@
+{
+  "action": {
+    "confirm": "Konfirmasi",
+    "cancel": "Batal",
+    "save": "Simpan",
+    "delete": "Hapus",
+    "edit": "Ubah",
+    "close": "Tutup",
+    "back": "Kembali",
+    "search": "Cari",
+    "import": "Impor",
+    "export": "Ekspor"
+  },
+  "state": {
+    "loading": "Memuat…",
+    "emptyTitle": "Data kosong",
+    "emptyDescription": "Belum ada data untuk ditampilkan. Coba ubah filter atau periksa kembali nanti."
+  },
+  "validation": {
+    "required": "Bidang ini wajib diisi"
+  }
+}

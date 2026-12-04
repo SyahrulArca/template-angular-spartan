@@ -1,0 +1,10 @@
+[
+  {
+    "value": "goods",
+    "label": "Barang"
+  },
+  {
+    "value": "service",
+    "label": "Jasa"
+  }
+]

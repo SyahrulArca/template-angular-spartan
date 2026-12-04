@@ -6,10 +6,10 @@ import { lucideMoon, lucideSun } from '@ng-icons/lucide';
 import { HlmBreadcrumbImports } from '@spartan-ng/helm/breadcrumb';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
-import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map } from 'rxjs';
 import { ThemeService } from '../../core/services/theme.service';
 import { AppGlobalSearch } from './ui/app-global-search/app-global-search';
+import { AppHeaderClock } from './ui/app-header-clock/app-header-clock';
 import { AppHeaderNotification } from './ui/app-header-notification/app-header-notification';
 import { AppHeaderProduct } from './ui/app-header-product/app-header-product';
 import { AppHeaderUser } from './ui/app-header-user/app-header-user';
@@ -17,8 +17,8 @@ import { AppHeaderUser } from './ui/app-header-user/app-header-user';
 @Component({
   selector: 'app-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block min-w-0 flex-1' },
   imports: [
-    HlmSidebarImports,
     HlmBreadcrumbImports,
     HlmButtonImports,
     HlmSeparatorImports,
@@ -27,6 +27,7 @@ import { AppHeaderUser } from './ui/app-header-user/app-header-user';
     AppHeaderNotification,
     AppHeaderUser,
     AppGlobalSearch,
+    AppHeaderClock,
   ],
   providers: [
     provideIcons({
@@ -35,16 +36,12 @@ import { AppHeaderUser } from './ui/app-header-user/app-header-user';
     }),
   ],
   template: `
-    <header
-      class="bg-background/95 supports-backdrop-filter:bg-background/60 sticky top-0 z-10 flex h-14 shrink-0 items-center gap-3 border-b px-4 md:px-6 backdrop-blur"
-    >
-      <!-- left and right groups share flex-1 so the search sits in the true center -->
+    <div class="flex w-full min-w-0 items-center gap-3">
       <div class="flex min-w-0 flex-1 items-center gap-3">
-        <button hlmSidebarTrigger variant="ghost" size="icon-sm" type="button">
-          <span class="sr-only">Toggle sidebar</span>
-        </button>
-
-        <div hlmSeparator orientation="vertical" class="hidden h-4! sm:block"></div>
+        <div class="hidden md:block">
+          <app-header-clock />
+        </div>
+        <div hlmSeparator orientation="vertical" class="hidden sm:block"></div>
 
         <nav hlmBreadcrumb class="min-w-0">
           <ol hlmBreadcrumbList>
@@ -61,11 +58,9 @@ import { AppHeaderUser } from './ui/app-header-user/app-header-user';
         </nav>
       </div>
 
-      <!-- navbar global search -->
       <app-global-search />
 
       <div class="flex flex-1 items-center justify-end gap-4">
-        <!-- navbar theme -->
         <button
           hlmBtn
           variant="ghost"
@@ -81,16 +76,11 @@ import { AppHeaderUser } from './ui/app-header-user/app-header-user';
           }
         </button>
 
-        <!-- navbar list product -->
         <app-header-product />
-
-        <!-- navbar notification -->
         <app-header-notification />
-
-        <!-- navbar user -->
         <app-header-user />
       </div>
-    </header>
+    </div>
   `,
 })
 export class AppHeader {

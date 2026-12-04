@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { HlmToasterImports } from '@spartan-ng/helm/sonner';
-import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+import { ResponsiveShellImports } from '../../core/components/responsive-shell';
 import { ThemeService } from '../../core/services/theme.service';
 import { AppHeader } from '../app-header/app-header';
 import { AppSidebar } from '../app-sidebar/app-sidebar';
@@ -9,22 +9,19 @@ import { AppSidebar } from '../app-sidebar/app-sidebar';
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppSidebar, AppHeader, RouterOutlet, HlmSidebarImports, HlmToasterImports],
+  host: { class: 'flex h-full min-h-0 flex-col overflow-hidden' },
+  imports: [ResponsiveShellImports, AppSidebar, AppHeader, RouterOutlet, HlmToasterImports],
   template: `
-    <app-sidebar>
-      <main
-        hlmSidebarInset
-        class="flex min-h-vh w-auto min-w-0 max-w-full flex-1 flex-col overflow-hidden"
-      >
-        <app-header />
+    <app-responsive-shell class="min-h-0 flex-1 overflow-hidden">
+      <app-header shellHeader />
+      <app-sidebar shellSidebar />
 
-        <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
-          <div class="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-start p-4 md:px-6">
-            <router-outlet />
-          </div>
+      <div class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain">
+        <div class="mx-auto flex w-full max-w-[1880px] flex-col justify-start p-4 md:px-6">
+          <router-outlet />
         </div>
-      </main>
-    </app-sidebar>
+      </div>
+    </app-responsive-shell>
 
     <hlm-toaster [theme]="theme.dark() ? 'dark' : 'light'" position="bottom-right" />
   `,

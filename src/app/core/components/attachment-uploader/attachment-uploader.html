@@ -1,0 +1,141 @@
+<input
+  #fileInput
+  type="file"
+  class="hidden"
+  tabindex="-1"
+  aria-hidden="true"
+  [multiple]="multiple()"
+  [accept]="acceptAttr()"
+  [disabled]="isDisabled()"
+  (change)="onInputChange($event)"
+/>
+
+<section class="bg-card grid gap-5 rounded-xl border p-5">
+  <header class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <h3 class="text-base font-semibold">{{ title() }}</h3>
+      <span hlmBadge variant="secondary">
+        {{ items().length }} file
+      </span>
+    </div>
+    @if (securityBadgeText(); as text) {
+      <span class="flex items-center gap-1.5 text-xs font-medium text-green-600 dark:text-green-400">
+        <svg
+          class="size-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="m8 12 3 3 5-6" />
+        </svg>
+        {{ text }}
+      </span>
+    }
+  </header>
+
+  <div
+    class="flex flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors"
+    [class.border-primary]="dragging()"
+    [class.bg-primary/5]="dragging()"
+    [class.cursor-pointer]="!isDisabled()"
+    [class.opacity-50]="isDisabled()"
+    [class.cursor-not-allowed]="isDisabled()"
+    (click)="open()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+  >
+    <svg
+      class="text-muted-foreground size-10"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+    >
+      <path d="M12 16V4m0 0-4 4m4-4 4 4" />
+      <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+    </svg>
+    <p class="font-medium">Tarik dan lepas file di sini</p>
+    <p class="text-muted-foreground text-sm">atau pilih dari perangkat Anda</p>
+    <button
+      hlmBtn
+      variant="outline"
+      type="button"
+      [disabled]="isDisabled()"
+      (click)="$event.stopPropagation(); open()"
+    >
+      Pilih file
+    </button>
+    <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+      @for (ext of extensionBadges(); track ext) {
+        <span class="bg-muted text-muted-foreground rounded px-2 py-0.5 text-xs font-semibold">{{ ext }}</span>
+      }
+      <span class="text-muted-foreground text-xs">(Maks. {{ maxSizeMb() }} MB per file)</span>
+    </div>
+  </div>
+
+  @if (items().length) {
+    <div class="grid gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <h4 class="text-sm font-semibold">File terlampir</h4>
+          <span hlmBadge variant="secondary">{{ items().length }}</span>
+          <span class="text-muted-foreground text-xs">Total: {{ totalSize() }}</span>
+        </div>
+        <button hlmBtn variant="ghost" size="sm" type="button" [disabled]="isDisabled()" (click)="clearAll()">
+          Hapus semua
+        </button>
+      </div>
+
+      <ul class="grid gap-2" role="list">
+        @for (item of items(); track item.id) {
+          @let kind = kindOf(item.name);
+          <li class="flex items-center gap-3 rounded-lg border p-3">
+            <span
+              class="flex size-10 shrink-0 items-center justify-center rounded-md text-[10px] font-bold"
+              [class]="kind.classes"
+            >
+              {{ kind.label }}
+            </span>
+
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-medium" [attr.title]="item.name">{{ item.name }}</p>
+              <p class="text-muted-foreground truncate text-xs">{{ metaLine(item) }}</p>
+            </div>
+
+            @for (badge of item.badges ?? []; track badge) {
+              <span class="bg-muted text-muted-foreground hidden shrink-0 rounded px-2 py-0.5 text-xs sm:inline">
+                {{ badge }}
+              </span>
+            }
+
+            <button
+              hlmBtn
+              variant="ghost"
+              size="sm"
+              type="button"
+              [attr.aria-label]="'Hapus ' + item.name"
+              [disabled]="isDisabled()"
+              (click)="remove(item.id)"
+            >
+              <svg
+                class="size-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3" />
+              </svg>
+            </button>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</section>

@@ -59,7 +59,10 @@ NG_APP_ENV=production
 NG_APP_NAME=Spartan Template
 NG_APP_API_URL=https://api.example.com
 NG_APP_ENABLE_DEBUG=false
+NG_APP_AUTH_STORAGE=backend
 ```
+
+Variabel auth lain (`NG_APP_AUTH_*`, `NG_APP_COOKIE_*`, SSO) harus selaras dengan API production. Checklist lengkap: [development/environment.md](../development/environment.md).
 
 > Setelah ganti env, **wajib build ulang** sebelum deploy.
 
@@ -228,7 +231,7 @@ PWA / `@angular/service-worker` bisa **memperparah** stale cache jika update flo
 ## 5. Checklist sebelum go-live
 
 - [ ] `ng build` sukses tanpa error
-- [ ] `.env.production` / `NG_APP_*` sudah benar
+- [ ] `.env.production` / `NG_APP_*` sudah benar (termasuk `NG_APP_AUTH_STORAGE` & `NG_APP_API_URL`)
 - [ ] Upload isi `dist/template-angular-spartan/browser/` (bukan repo penuh, bukan root dist)
 - [ ] Nginx `try_files $uri $uri/ /index.html` aktif
 - [ ] `index.html` → `Cache-Control: no-cache`
@@ -255,5 +258,6 @@ PWA / `@angular/service-worker` bisa **memperparah** stale cache jika update flo
 ## Referensi terkait
 
 - [README.md](../../README.md) — stack & scripts project
+- [development/environment.md](../development/environment.md) — env production & auth
 - [create-page.md](../development/create-page.md) — menambah route (ingat SPA fallback untuk route baru)
 

@@ -1,0 +1,1 @@
+export { SingleImage, SINGLE_IMAGE_DEFAULTS } from './single-image';
